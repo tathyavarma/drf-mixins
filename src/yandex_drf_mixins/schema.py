@@ -1,4 +1,7 @@
+from collections.abc import Callable
 from typing import Any
+
+from django.utils.translation import pgettext as django_pgettext
 
 DJANGO_ERROR_ITEM_COMPONENT_NAME = "DjangoErrorItem"
 DJANGO_4XX_ERROR_COMPONENT_NAME = "Django4xxError"
@@ -54,31 +57,45 @@ DJANGO_4XX_ERROR_OPENAPI_SCHEMAS = {
 }
 
 DJANGO_4XX_ERROR_OPENAPI_REF = {"$ref": f"#/components/schemas/{DJANGO_4XX_ERROR_COMPONENT_NAME}"}
-DJANGO_4XX_ERROR_OPENAPI_EXAMPLES = {
-    "detail": {
-        "summary": "General request error",
-        "value": {"detail": "Authentication credentials were not provided."},
-    },
-    "fieldErrors": {
-        "summary": "Field errors",
-        "value": {
-            "name": ["This field is required."],
-            "start_date": ["Date has wrong format."],
-        },
-    },
-    "nestedErrors": {
-        "summary": "Nested object errors",
-        "value": {"author": {"email": ["Enter a valid email address."]}},
-    },
-    "listErrors": {
-        "summary": "Object list errors",
-        "value": [
-            {"email": ["This field is required."]},
-            {},
-        ],
-    },
-}
 DJANGO_4XX_ERROR_OPENAPI_RESPONSE_REF = {"$ref": f"#/components/responses/{DJANGO_4XX_ERROR_RESPONSE_COMPONENT_NAME}"}
+
+
+def _build_openapi_examples(pgettext: Callable[[str, str], str]) -> dict[str, Any]:
+    # Keep the examples independent of translations of the same text in other apps.
+    # Literal pgettext calls let Django's message extractor retain the context.
+    return {
+        "detail": {
+            "summary": pgettext("OpenAPI 4xx example", "General request error"),
+            "value": {"detail": pgettext("OpenAPI 4xx example", "Authentication credentials were not provided.")},
+        },
+        "fieldErrors": {
+            "summary": pgettext("OpenAPI 4xx example", "Field errors"),
+            "value": {
+                "name": [pgettext("OpenAPI 4xx example", "This field is required.")],
+                "start_date": [pgettext("OpenAPI 4xx example", "Date has wrong format.")],
+            },
+        },
+        "nestedErrors": {
+            "summary": pgettext("OpenAPI 4xx example", "Nested object errors"),
+            "value": {"author": {"email": [pgettext("OpenAPI 4xx example", "Enter a valid email address.")]}},
+        },
+        "listErrors": {
+            "summary": pgettext("OpenAPI 4xx example", "Object list errors"),
+            "value": [
+                {"email": [pgettext("OpenAPI 4xx example", "This field is required.")]},
+                {},
+            ],
+        },
+    }
+
+
+DJANGO_4XX_ERROR_OPENAPI_EXAMPLES = _build_openapi_examples(lambda _context, message: message)
+
+
+def get_django_4xx_error_openapi_examples() -> dict[str, Any]:
+    """Return fresh OpenAPI examples translated into the active Django language."""
+    return _build_openapi_examples(django_pgettext)
+
 
 __all__ = [
     "DJANGO_4XX_ERROR_COMPONENT_NAME",
@@ -89,4 +106,5 @@ __all__ = [
     "DJANGO_4XX_ERROR_OPENAPI_SCHEMAS",
     "DJANGO_4XX_ERROR_RESPONSE_COMPONENT_NAME",
     "DJANGO_ERROR_ITEM_COMPONENT_NAME",
+    "get_django_4xx_error_openapi_examples",
 ]
