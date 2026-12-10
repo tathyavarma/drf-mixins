@@ -305,12 +305,23 @@ items without considering their order:
 ```python
 from yandex_drf_mixins.testing import UnorderedList
 
+# Compare lists without considering order.
+assert UnorderedList([
+    {"id": 1},
+    {"id": 2},
+]) == [
+    {"id": 2},
+    {"id": 1},
+]
+
+# Disable list_request's default ID order check.
 self.list_request(
     url=self.get_url(),
-    expected=UnorderedList([
-    {"id":1}
-    {"id":2}
-    ]),
+    expected=[
+        {"id": 1},
+        {"id": 2},
+    ],
+    check_order=False,
 )
 ```
 

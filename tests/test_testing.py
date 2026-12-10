@@ -37,6 +37,13 @@ class UnorderedListTests(TestCase):
             [{"id": 2}],
         )
 
+    def test_equality_and_inequality_are_consistent(self):
+        unordered = UnorderedList([1, 2])
+        other = [2, 1]
+
+        self.assertEqual(unordered, other)
+        self.assertFalse(unordered != other)
+
 
 class UrlNameContractTests(UrlNameMixin, TestCase):
     URL_NAME = "ping"
